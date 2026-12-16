@@ -23,8 +23,8 @@
 <rect x="800" y="70" width="168" height="92" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
 <text x="884.0" y="96" font-size="15" font-weight="bold" fill="#1a365d" text-anchor="middle">ESP32-S3 板子</text>
 <text x="884.0" y="118" font-size="12" fill="#334155" text-anchor="middle">TCP 8888 / UDP 8889</text>
-<text x="884.0" y="136" font-size="12" fill="#334155" text-anchor="middle">10.18.117.254</text>
-<text x="884.0" y="154" font-size="12" fill="#334155" text-anchor="middle">WiFi 2580</text>
+<text x="884.0" y="136" font-size="12" fill="#334155" text-anchor="middle">10.x.x.x</text>
+<text x="884.0" y="154" font-size="12" fill="#334155" text-anchor="middle">WiFi <SSID></text>
 <line x1="188" y1="116.0" x2="220" y2="116.0" stroke="#e05d44" stroke-width="3" marker-end="url(#arr)"/>
 <line x1="388" y1="116.0" x2="420" y2="116.0" stroke="#e05d44" stroke-width="3" marker-end="url(#arr)"/>
 <line x1="588" y1="116.0" x2="620" y2="116.0" stroke="#e05d44" stroke-width="3" marker-end="url(#arr)"/>
@@ -41,7 +41,7 @@
 <text x="190.0" y="354" font-size="12" fill="#334155" text-anchor="middle">（桌面客户端 12-13 回归）</text>
 <rect x="600" y="270" width="340" height="92" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
 <text x="770.0" y="296" font-size="15" font-weight="bold" fill="#1a365d" text-anchor="middle">账号服务 2t2t.top</text>
-<text x="770.0" y="318" font-size="12" fill="#334155" text-anchor="middle">账号激活 ✓（chengsheng）</text>
+<text x="770.0" y="318" font-size="12" fill="#334155" text-anchor="middle">账号激活 ✓（<账号>）</text>
 <text x="770.0" y="336" font-size="12" fill="#334155" text-anchor="middle">下发灯塔候选池</text>
 <text x="770.0" y="354" font-size="12" fill="#334155" text-anchor="middle">8 座灯塔（12-11 实测连上）</text>
 <line x1="360" y1="316" x2="600" y2="316" stroke="#e05d44" stroke-width="3" marker-end="url(#arr)"/>

@@ -27,7 +27,7 @@
 - 工程：`~/gullix_ws/esp32s3-prep/tdisplay-s3-node`（ESP-IDF v5.4.1，目标 esp32s3）
 - 功能：WiFi station + TCP 8888（get/echo）+ UDP 8889（pong）+ 电池 ADC + ST7789 屏
 - 板子：LILYGO T-Display S3（ESP32-S3R8，16MB flash，8MB OPI PSRAM）
-  - MAC d8:85:ac:cf:c2:64，IP 10.18.117.254（WiFi "2580"）
+  - MAC <板子MAC>，IP 10.x.x.x（WiFi "<SSID>"）
 - 关键坑：GPIO15 是外设电源使能，必须拉高；电池 ADC 插 USB 时读不到真实值
 - 实测内存：片内 SRAM 约 336KB 总量，节点本体占用约 76KB，剩约 260KB；PSRAM 8MB 基本全空
 - 引脚/自检见 `~/gullix_ws/esp32s3-prep/T-Display-S3-pinout.md`
@@ -56,7 +56,7 @@ go build -o forwardctl ./cmd/forwardctl  # 控制客户端（自己写的）
 - 公钥：`d2361189331800ad02797cebeaed09a4169db929bc6528669159ccd63f02cf5f`
 - `config/forward` 声明 S3 服务：
   ```json
-  {"esp32s3-gw|10.18.117.254:8888|tcp": {"name":"...","notice":"...","lAddr":"10.18.117.254:8888","proto":"tcp"}}
+  {"esp32s3-gw|10.x.x.x:8888|tcp": {"name":"...","notice":"...","lAddr":"10.x.x.x:8888","proto":"tcp"}}
   ```
 
 ### 客户端节点 esp32s3-client（消费方，映射服务到本地端口）
@@ -82,11 +82,11 @@ cd <节点目录> && /path/to/gullix-core   # 后台常驻
 ```bash
 ./forwardctl -dir ~/gullix_ws/gullix-client \
   -target esp32s3-gw \
-  -forward "esp32s3-gw|10.18.117.254:8888|tcp" \
+  -forward "esp32s3-gw|10.x.x.x:8888|tcp" \
   -listen 127.0.0.1:8888
 ```
 
-数据流：本地应用 → 客户端 127.0.0.1:8888 → QUIC 隧道 → 网关拨号 10.18.117.254:8888 → S3。
+数据流：本地应用 → 客户端 127.0.0.1:8888 → QUIC 隧道 → 网关拨号 10.x.x.x:8888 → S3。
 
 验证：`nc 127.0.0.1 8888` 发 `get` 回 S3 真实 JSON，发 `echo x` 回 x；UDP 8889 发任意回 `pong:`。
 

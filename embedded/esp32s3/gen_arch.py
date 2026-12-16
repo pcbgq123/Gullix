@@ -36,7 +36,7 @@ svg.append(box(xs[2], y, bw, bh, "QUIC 隧道", ["加密传输", "P2P 直连 / �
 # box 4: gateway node
 svg.append(box(xs[3], y, bw, bh, "网关节点", ["esp32s3-gw", "QUIC :5502", "提供方·声明服务"], fill="#eef4fb", stroke="#2b6cb0"))
 # box 5: s3 board
-svg.append(box(xs[4], y, bw, bh, "ESP32-S3 板子", ["TCP 8888 / UDP 8889", "10.18.117.254", "WiFi 2580"], fill="#f0fdf4", stroke="#16a34a"))
+svg.append(box(xs[4], y, bw, bh, "ESP32-S3 板子", ["TCP 8888 / UDP 8889", "10.x.x.x", "WiFi <SSID>"], fill="#f0fdf4", stroke="#16a34a"))
 
 # arrows (bidirectional data flow)
 cy = y + bh/2
@@ -52,7 +52,7 @@ svg.append(f'<text x="480" y="{cy+42}" font-size="12" fill="#e05d44" text-anchor
 
 # bottom: lighthouse + blocked note
 svg.append(box(20, 270, 340, 92, "灯塔 scpu.top:5504", ["发现 / 中继（跨公网）", "当前阻塞：非法的挑战码格式", "（桌面客户端 12-13 回归）"], fill="#fef2f2", stroke="#dc2626"))
-svg.append(box(600, 270, 340, 92, "账号服务 2t2t.top", ["账号激活 ✓（chengsheng）", "下发灯塔候选池", "8 座灯塔（12-11 实测连上）"], fill="#f0fdf4", stroke="#16a34a"))
+svg.append(box(600, 270, 340, 92, "账号服务 2t2t.top", ["账号激活 ✓（<账号>）", "下发灯塔候选池", "8 座灯塔（12-11 实测连上）"], fill="#f0fdf4", stroke="#16a34a"))
 svg.append(arrow(360, 316, 600, 316))
 svg.append('<text x="480" y="386" font-size="11" fill="#64748b" text-anchor="middle">局域网路径（S3→网关→客户端）已跑通；跨公网路径（经灯塔）待作者修复认证回归</text>')
 svg.append('</svg>')

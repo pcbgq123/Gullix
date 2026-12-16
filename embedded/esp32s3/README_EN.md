@@ -23,7 +23,7 @@ So the right approach is an **edge-node bridge**: the S3 is a lightweight node, 
 
 ![Architecture](charts/architecture.svg)
 
-Data flow: local app → client node (127.0.0.1:8888) → QUIC tunnel → gateway node → S3 (10.18.117.254:8888).
+Data flow: local app → client node (127.0.0.1:8888) → QUIC tunnel → gateway node → S3 (10.x.x.x:8888).
 
 ---
 
