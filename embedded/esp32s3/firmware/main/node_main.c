@@ -18,7 +18,9 @@ void app_main(void)
     ESP_LOGI(TAG, "T-Display S3 node boot");
 
     ESP_ERROR_CHECK(wifi_sta_init());
-    wifi_sta_wait_connected();
+    if (!wifi_sta_wait_connected(30000)) {
+        ESP_LOGW(TAG, "WiFi not connected within 30s; services start anyway, WiFi keeps retrying");
+    }
 
     char ipstr[32] = "?";
     esp_netif_t *netif = esp_netif_get_handle_from_ifkey("WIFI_STA_DEF");

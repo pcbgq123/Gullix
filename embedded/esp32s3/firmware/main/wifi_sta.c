@@ -73,7 +73,9 @@ esp_err_t wifi_sta_init(void)
     return ESP_OK;
 }
 
-void wifi_sta_wait_connected(void)
+bool wifi_sta_wait_connected(uint32_t timeout_ms)
 {
-    xEventGroupWaitBits(s_wifi_events, WIFI_CONNECTED_BIT, pdFALSE, pdTRUE, portMAX_DELAY);
+    EventBits_t bits = xEventGroupWaitBits(s_wifi_events, WIFI_CONNECTED_BIT,
+                                           pdFALSE, pdTRUE, pdMS_TO_TICKS(timeout_ms));
+    return (bits & WIFI_CONNECTED_BIT) != 0;
 }
