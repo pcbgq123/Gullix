@@ -16,4 +16,12 @@ menu "T-Display S3 Node"
         int "UDP keepalive/echo port"
         default 8889
 
+    config NODE_BATTERY_DIVIDER
+        int "Battery voltage divider ratio (x:1)"
+        default 2
+        help
+            T-Display S3 battery pin feeds the ADC through a resistive
+            divider; the raw reading is multiplied by this to reconstruct
+            battery voltage.
+
 endmenu

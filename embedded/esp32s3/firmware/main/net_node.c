@@ -88,7 +88,7 @@ static void tcp_server_task(void *arg)
         struct timeval tv = {.tv_sec = 30, .tv_usec = 0};
         setsockopt(c, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 
-        char buf[256];
+        char buf[256];  /* line protocol: each command line must be < 256 bytes */
         int len = 0;
         for (;;) {
             int n = recv(c, buf + len, sizeof(buf) - 1 - len, 0);

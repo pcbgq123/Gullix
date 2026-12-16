@@ -54,8 +54,8 @@ uint32_t sensors_battery_mv(void)
     }
     int mv = 0;
     if (s_cali_ok && adc_cali_raw_to_voltage(s_cali, raw, &mv) == ESP_OK) {
-        return (uint32_t)mv * 2;   /* board battery divider is ~2:1 */
+        return (uint32_t)mv * CONFIG_NODE_BATTERY_DIVIDER;
     }
     /* fallback: 12dB attenuation ~= 0..3100mV over 12-bit full scale */
-    return (uint32_t)(raw * 3100 / 4095) * 2;
+    return (uint32_t)(raw * 3100 / 4095) * CONFIG_NODE_BATTERY_DIVIDER;
 }

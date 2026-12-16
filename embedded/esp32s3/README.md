@@ -18,6 +18,8 @@ Gullix 核心是 Go 写的，**移植不到 ESP32-S3**——四堵墙：①Go �
 
 数据流：本地应用 → 客户端节点（127.0.0.1:8888）→ QUIC 隧道 → 网关节点 → S3（10.x.x.x:8888）。
 
+> ⚠️ 安全边界：S3 的 TCP 8888 / UDP 8889 是局域网内无认证的裸服务，仅限可信局域网访问。跨公网访问必须经 Gullix 转发授权（白名单 + peer 权限），切勿把板子直接暴露到公网。
+
 ---
 
 ## 快速开始
@@ -85,13 +87,13 @@ echo hi | nc -u <板子IP> 8889   # UDP 回 pong:hi
 
 ```
 ├── README.md            # 本文件
-├── .gitignore           # 已排除敏感凭证与构建产物
+├── README_EN.md         # 英文版
 ├── WORKFLOW.md          # 完整工作流
 ├── ISSUES.md            # 全量问题记录
 ├── LIGHTHOUSE.md        # 灯塔诊断（含日志）
+├── gen_arch.py          # 架构图生成脚本
 ├── firmware/            # S3 固件源码（ESP-IDF 工程）
-├── forwardctl/          # 控制客户端源码（Go，需放入 Gullix 仓库 cmd/forwardctl/）
-└── charts/              # 实测数据图（SVG + PNG）+ 生成脚本
+└── charts/              # 实测数据图（SVG）+ 生成脚本（forwardctl 在 Gullix 仓库 cmd/forwardctl/）
 ```
 
 ---

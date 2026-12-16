@@ -25,6 +25,8 @@ So the right approach is an **edge-node bridge**: the S3 is a lightweight node, 
 
 Data flow: local app → client node (127.0.0.1:8888) → QUIC tunnel → gateway node → S3 (10.x.x.x:8888).
 
+> ⚠️ Security boundary: the S3's TCP 8888 / UDP 8889 are unauthenticated bare services, LAN-only. Cross-internet access must go through Gullix forwarding authorization (whitelist + peer permissions). Do not expose the board directly to the public internet.
+
 ---
 
 ## Quick Start
@@ -93,13 +95,12 @@ See [WORKFLOW.md](WORKFLOW.md) sections 3–5. Summary: build the evolved core �
 ```
 ├── README.md            # this file (Chinese)
 ├── README_EN.md         # this file (English)
-├── .gitignore           # excludes secrets & build artifacts
 ├── WORKFLOW.md          # full workflow
 ├── ISSUES.md            # all issues log
 ├── LIGHTHOUSE.md        # lighthouse diagnosis (with logs)
+├── gen_arch.py          # architecture diagram generator
 ├── firmware/            # S3 firmware source (ESP-IDF project)
-├── forwardctl/          # control client source (Go; add to Gullix repo cmd/forwardctl/)
-└── charts/              # measured-data charts (SVG + PNG) + generator
+└── charts/              # measured-data charts (SVG) + generator (forwardctl lives in the Gullix repo at cmd/forwardctl/)
 ```
 
 ---

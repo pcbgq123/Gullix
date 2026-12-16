@@ -67,7 +67,7 @@ esp_err_t display_init(void)
         .clk_src = LCD_CLK_SRC_DEFAULT,
         .data_gpio_nums = {39, 40, 41, 42, 45, 46, 47, 48},
         .bus_width = 8,
-        .max_transfer_bytes = LCD_W * LCD_H * 2 + 8,
+        .max_transfer_bytes = LCD_W * 2 * 2 + 8,   /* one row = LCD_W*2; 2x headroom, raise if drawing larger regions */
     };
     ESP_RETURN_ON_ERROR(esp_lcd_new_i80_bus(&bus_cfg, &i80_bus), TAG, "i80 bus");
 
@@ -101,7 +101,7 @@ esp_err_t display_init(void)
 
     ESP_RETURN_ON_ERROR(esp_lcd_panel_reset(s_panel), TAG, "panel reset");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_init(s_panel), TAG, "panel init");
-    esp_lcd_panel_invert_color(s_panel, true);
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_invert_color(s_panel, true), TAG, "panel invert");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_set_gap(s_panel, LCD_X_GAP, 0), TAG, "panel gap");
     ESP_RETURN_ON_ERROR(esp_lcd_panel_disp_on_off(s_panel, true), TAG, "panel on");
 
