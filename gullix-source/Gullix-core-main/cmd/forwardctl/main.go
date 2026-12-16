@@ -75,9 +75,14 @@ func main() {
 		ListenAddr:  *listen,
 	})
 	if err != nil {
-		fmt.Println("OpenForward error:", err)
+		fmt.Fprintln(os.Stderr, "OpenForward error:", err)
 		os.Exit(1)
 	}
-	fmt.Printf("OpenForward: success=%v (target=%s forward=%s listen=%s)\n",
-		resp.Success, *target, *fwd, *listen)
+	if !resp.Success {
+		fmt.Fprintf(os.Stderr, "OpenForward rejected: target=%s forward=%s listen=%s\n",
+			*target, *fwd, *listen)
+		os.Exit(1)
+	}
+	fmt.Printf("OpenForward: success (target=%s forward=%s listen=%s)\n",
+		*target, *fwd, *listen)
 }
