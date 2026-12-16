@@ -4,6 +4,7 @@
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "esp_log.h"
+#include "esp_check.h"
 #include "esp_heap_caps.h"
 #include "driver/gpio.h"
 #include "driver/ledc.h"
@@ -47,14 +48,14 @@ static void backlight_init(void)
     ledc_channel_config(&c);
 }
 
-int display_init(void)
+esp_err_t display_init(void)
 {
     /* GPIO15 is the peripheral power rail enable — must be HIGH first. */
     gpio_config_t pwr = {
         .pin_bit_mask = 1ULL << LCD_PWR_EN,
         .mode = GPIO_MODE_OUTPUT,
     };
-    gpio_config(&pwr);
+    ESP_RETURN_ON_ERROR(gpio_config(&pwr), TAG, "gpio pwr config");
     gpio_set_level(LCD_PWR_EN, 1);
 
     backlight_init();
@@ -68,7 +69,7 @@ int display_init(void)
         .bus_width = 8,
         .max_transfer_bytes = LCD_W * LCD_H * 2 + 8,
     };
-    ESP_ERROR_CHECK(esp_lcd_new_i80_bus(&bus_cfg, &i80_bus));
+    ESP_RETURN_ON_ERROR(esp_lcd_new_i80_bus(&bus_cfg, &i80_bus), TAG, "i80 bus");
 
     esp_lcd_panel_io_handle_t io = NULL;
     esp_lcd_panel_io_i80_config_t io_cfg = {
@@ -89,23 +90,23 @@ int display_init(void)
             .swap_color_bytes = 0,
         },
     };
-    ESP_ERROR_CHECK(esp_lcd_new_panel_io_i80(i80_bus, &io_cfg, &io));
+    ESP_RETURN_ON_ERROR(esp_lcd_new_panel_io_i80(i80_bus, &io_cfg, &io), TAG, "panel io");
 
     esp_lcd_panel_dev_config_t panel_cfg = {
         .reset_gpio_num = LCD_RST,
         .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,
         .bits_per_pixel = 16,
     };
-    ESP_ERROR_CHECK(esp_lcd_new_panel_st7789(io, &panel_cfg, &s_panel));
+    ESP_RETURN_ON_ERROR(esp_lcd_new_panel_st7789(io, &panel_cfg, &s_panel), TAG, "st7789 panel");
 
-    ESP_ERROR_CHECK(esp_lcd_panel_reset(s_panel));
-    ESP_ERROR_CHECK(esp_lcd_panel_init(s_panel));
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_reset(s_panel), TAG, "panel reset");
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_init(s_panel), TAG, "panel init");
     esp_lcd_panel_invert_color(s_panel, true);
-    ESP_ERROR_CHECK(esp_lcd_panel_set_gap(s_panel, LCD_X_GAP, 0));
-    ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(s_panel, true));
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_set_gap(s_panel, LCD_X_GAP, 0), TAG, "panel gap");
+    ESP_RETURN_ON_ERROR(esp_lcd_panel_disp_on_off(s_panel, true), TAG, "panel on");
 
     ESP_LOGI(TAG, "display initialized");
-    return 0;
+    return ESP_OK;
 }
 
 /* Minimal proof-of-life: fill the panel with a color derived from the text.
@@ -116,9 +117,12 @@ void display_show_status(const char *line1, const char *line2)
         return;
     }
     uint16_t color = 0x001F; /* blue fallback */
-    if (line1) {
+    if (line1 || line2) {
         uint32_t h = 5381;
-        for (const char *p = line1; *p; p++) {
+        for (const char *p = line1; p && *p; p++) {
+            h = h * 33 + (unsigned char)*p;
+        }
+        for (const char *p = line2; p && *p; p++) {
             h = h * 33 + (unsigned char)*p;
         }
         color = (uint16_t)(h & 0xFFFF);

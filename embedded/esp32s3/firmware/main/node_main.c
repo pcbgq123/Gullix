@@ -33,7 +33,7 @@ void app_main(void)
     if (sensors_init() != ESP_OK) {
         ESP_LOGW(TAG, "sensor init failed, continuing");
     }
-    if (display_init() != 0) {
+    if (display_init() != ESP_OK) {
         ESP_LOGW(TAG, "display init failed, continuing");
     } else {
         display_show_status(ipstr, "Gullix edge node");

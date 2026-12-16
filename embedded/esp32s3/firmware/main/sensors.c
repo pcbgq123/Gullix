@@ -11,6 +11,7 @@ static const char *TAG = "sensor";
 static adc_oneshot_unit_handle_t s_adc1;
 static adc_cali_handle_t s_cali;
 static bool s_cali_ok = false;
+static bool s_ready = false;
 
 esp_err_t sensors_init(void)
 {
@@ -38,11 +39,15 @@ esp_err_t sensors_init(void)
     } else {
         ESP_LOGW(TAG, "ADC calibration unavailable, raw-only estimate");
     }
+    s_ready = true;
     return ESP_OK;
 }
 
 uint32_t sensors_battery_mv(void)
 {
+    if (!s_ready) {
+        return 0;
+    }
     int raw = 0;
     if (adc_oneshot_read(s_adc1, ADC_CHANNEL_3, &raw) != ESP_OK) {
         return 0;

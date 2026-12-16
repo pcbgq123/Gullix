@@ -4,6 +4,7 @@
 #include "sensors.h"
 #include <string.h>
 #include <sys/param.h>
+#include <sys/time.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"
@@ -14,6 +15,39 @@
 #include "lwip/netdb.h"
 
 static const char *TAG = "net";
+
+static void tcp_send_all(int sock, const char *buf)
+{
+    size_t len = strlen(buf);
+    size_t sent = 0;
+    while (sent < len) {
+        int w = send(sock, buf + sent, len - sent, 0);
+        if (w <= 0) {
+            return;
+        }
+        sent += (size_t)w;
+    }
+}
+
+static void handle_tcp_cmd(int sock, const char *cmd)
+{
+    char out[256];
+    if (strcmp(cmd, "get") == 0) {
+        int64_t up_s = esp_timer_get_time() / 1000000;
+        uint32_t bat = sensors_battery_mv();
+        snprintf(out, sizeof(out),
+                 "{\"uptime_s\":%lld,\"free_heap_total\":%u,\"free_heap_internal\":%u,\"battery_mv\":%u}\n",
+                 (long long)up_s,
+                 (unsigned)esp_get_free_heap_size(),
+                 (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                 (unsigned)bat);
+    } else if (strncmp(cmd, "echo ", 5) == 0) {
+        snprintf(out, sizeof(out), "%.250s\n", cmd + 5);
+    } else {
+        snprintf(out, sizeof(out), "ERR unknown cmd '%.32s'. try: get | echo <text>\n", cmd);
+    }
+    tcp_send_all(sock, out);
+}
 
 static void tcp_server_task(void *arg)
 {
@@ -50,33 +84,39 @@ static void tcp_server_task(void *arg)
         }
         ESP_LOGI(TAG, "client connected");
 
-        char buf[256];
-        for (;;) {
-            int n = recv(c, buf, sizeof(buf) - 1, 0);
-            if (n <= 0) {
-                break;
-            }
-            buf[n] = 0;
-            while (n > 0 && (buf[n - 1] == '\n' || buf[n - 1] == '\r')) {
-                buf[--n] = 0;
-            }
+        /* Idle timeout: close silent clients so one stuck peer cannot block others. */
+        struct timeval tv = {.tv_sec = 30, .tv_usec = 0};
+        setsockopt(c, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 
-            char out[256];
-            if (strcmp(buf, "get") == 0) {
-                int64_t up_s = esp_timer_get_time() / 1000000;
-                uint32_t bat = sensors_battery_mv();
-                snprintf(out, sizeof(out),
-                         "{\"uptime_s\":%lld,\"free_heap_total\":%u,\"free_heap_internal\":%u,\"battery_mv\":%u}\n",
-                         (long long)up_s,
-                         (unsigned)esp_get_free_heap_size(),
-                         (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
-                         (unsigned)bat);
-            } else if (strncmp(buf, "echo ", 5) == 0) {
-                snprintf(out, sizeof(out), "%s\n", buf + 5);
-            } else {
-                snprintf(out, sizeof(out), "ERR unknown cmd '%.32s'. try: get | echo <text>\n", buf);
+        char buf[256];
+        int len = 0;
+        for (;;) {
+            int n = recv(c, buf + len, sizeof(buf) - 1 - len, 0);
+            if (n <= 0) {
+                break;  /* idle timeout or peer closed */
             }
-            send(c, out, strlen(out), 0);
+            len += n;
+            buf[len] = 0;
+
+            /* Handle each complete line; keep the incomplete tail for the next recv. */
+            char *start = buf;
+            char *nl;
+            while ((nl = strchr(start, '\n')) != NULL) {
+                *nl = 0;
+                size_t ll = strlen(start);
+                while (ll > 0 && start[ll - 1] == '\r') {
+                    start[--ll] = 0;
+                }
+                handle_tcp_cmd(c, start);
+                start = nl + 1;
+            }
+            len = strlen(start);
+            if (start != buf) {
+                memmove(buf, start, len + 1);
+            }
+            if (len >= (int)sizeof(buf) - 1) {
+                break;  /* no newline and buffer full: bail to avoid spinning */
+            }
         }
         close(c);
         ESP_LOGI(TAG, "client disconnected");
